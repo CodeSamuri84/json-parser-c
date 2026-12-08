@@ -1,0 +1,80 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    name: Package ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            artifact: linux
+          - os: macos-latest
+            artifact: macos
+          - os: windows-latest
+            artifact: windows
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DJSON_PARSER_C_BUILD_TESTS=ON -DJSON_PARSER_C_BUILD_EXAMPLES=ON
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Test
+        run: ctest --test-dir build --build-config Release --output-on-failure
+
+      - name: Install package
+        run: cmake --install build --config Release --prefix package
+
+      - name: Add release documentation
+        shell: bash
+        run: |
+          cp README.md README.fa.md LICENSE CHANGELOG.md package/
+          mkdir -p package/doc
+          cp doc/API.md doc/API.fa.md package/doc/
+
+      - name: Create archive
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME}"
+          ARCHIVE="json-parser-c-${VERSION}-${{ matrix.artifact }}"
+          cmake -E tar cfv "${ARCHIVE}.tar.gz" --format=gnutar package
+          echo "ARCHIVE=${ARCHIVE}.tar.gz" >> "$GITHUB_ENV"
+
+      - name: Upload release asset
+        uses: actions/upload-artifact@v4
+        with:
+          name: json-parser-c-${{ github.ref_name }}-${{ matrix.artifact }}
+          path: ${{ env.ARCHIVE }}
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub Release
+    needs: build-release
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download platform packages
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          pattern: json-parser-c-${{ github.ref_name }}-*
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-assets/*.tar.gz
