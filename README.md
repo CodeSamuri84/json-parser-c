@@ -1,5 +1,11 @@
 # json-parser-c
 
+![CI](https://github.com/CodeSamuri84/json-parser-c/actions/workflows/ci.yml/badge.svg?branch=main)
+
+![Release](https://img.shields.io/github/v/release/CodeSamuri84/json-parser-c)
+
+![License](https://img.shields.io/github/license/CodeSamuri84/json-parser-c)
+
 A small, dependency-free JSON parser and serializer written in C (C99). It is designed to be embedded as a reusable library in other C projects.
 
 [فارسی](README.fa.md)
