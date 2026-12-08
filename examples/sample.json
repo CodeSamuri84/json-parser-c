@@ -1,0 +1,6 @@
+{
+  "project": "json-parser-c",
+  "version": 1,
+  "enabled": true,
+  "tags": ["c", "json", "library"]
+}
