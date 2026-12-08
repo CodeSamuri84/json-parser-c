@@ -1,5 +1,7 @@
 # json-parser-c
 
+![CI](https://github.com/CodeSamuri84/json-parser-c/actions/workflows/ci.yml/badge.svg?branch=main)
+
 یک کتابخانهٔ کوچک، مستقل و بدون وابستگی خارجی برای **خواندن، ساخت، ویرایش و تولید JSON** با زبان C (استاندارد C99). هدف پروژه این است که بتوانید آن را به‌سادگی در پروژه‌های C دیگر استفاده کنید.
 
 [English](README.md)
